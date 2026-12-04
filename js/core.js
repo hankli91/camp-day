@@ -727,6 +727,35 @@
     document.querySelectorAll('[data-aud=music]').forEach(b => { b.textContent = '🎵'; b.classList.toggle('off', !Music.on || Sfx.muted); });
   };
   Camp.syncAudioBtns();
+
+  /* ---------------- 手機：拖曳時不要讓整個網頁（或 App 內建瀏覽器）跟著被拉動 ----------------
+   * iPhone 的 Safari／LINE 等內建瀏覽器不太理 CSS touch-action，要在 touchmove 時 preventDefault。
+   * 卡片、清單這類本來就能捲動的區塊照常捲動，捲到頂／底時也不會把整頁拉走。
+   * --------------------------------------------------------------------------------------- */
+  const scrollBox = el => {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+    }
+    return null;
+  };
+  let tX = 0, tY = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) { tX = t.clientX; tY = t.clientY; } }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) { e.preventDefault(); return; }       // 兩指縮放
+    const box = scrollBox(e.target);
+    if (!box) { e.preventDefault(); return; }                        // 遊戲畫面、搖桿、按鈕：完全不捲動
+    const t = e.touches[0], rot = app.classList.contains('rot');
+    const dy = rot ? -(t.clientX - tX) : t.clientY - tY;            // 自動轉向時，卡片的「往下」是螢幕的左邊
+    const atTop = box.scrollTop <= 0, atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+    if ((dy > 0 && atTop) || (dy < 0 && atEnd)) e.preventDefault(); // 捲到頭了，不要連帶拉動整頁
+  }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
+  /** App 內建瀏覽器（LINE、Facebook、Instagram、Messenger…）：手勢容易被 App 攔走，建議改用一般瀏覽器 */
+  const UA = navigator.userAgent || '';
+  Camp.inApp = /\bLine\//i.test(UA) ? 'LINE' : /FBAN|FBAV|FB_IAB/.test(UA) ? 'Facebook' : /Instagram/.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : null;
+  Camp.externalUrl = () => { const u = new URL(location.href); u.hash = ''; u.searchParams.set('openExternalBrowser', '1'); return u.toString(); };
   document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) e.preventDefault(); });
   // 按完按鈕就移除焦點，避免空白鍵／Enter 又觸發一次
   document.addEventListener('pointerup', () => { const el = document.activeElement; if (el && el.tagName === 'BUTTON') el.blur(); });

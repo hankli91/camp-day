@@ -1,5 +1,5 @@
 /* 露營日記 service worker：快取所有檔案，加到主畫面後可以離線玩 */
-const CACHE = 'campday-v2';
+const CACHE = 'campday-v3';
 const FILES = [
   './',
   'index.html',
