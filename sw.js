@@ -1,5 +1,5 @@
 /* 露營日記 service worker：快取所有檔案，加到主畫面後可以離線玩 */
-const CACHE = 'campday-v3';
+const CACHE = 'campday-v4';
 const FILES = [
   './',
   'index.html',
@@ -27,12 +27,13 @@ const FILES = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// 先用網路（拿到最新版），失敗就用快取
+// 先用網路（每次都跟伺服器確認是不是最新版），沒網路才用快取
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  const net = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request, { cache: 'no-cache' });
+  e.respondWith(net.then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
