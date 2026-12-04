@@ -307,3 +307,20 @@ button,a,.wact,.wbtn,.wchip{touch-action:manipulation}
 /* 橫式：面板放右下，正前方的東西不會被擋住 */
 #app.fill:not(.portrait) .w-panel{left:auto;right:calc(.8em + env(safe-area-inset-right));transform:none;width:17.5em}
 #app.fill:not(.portrait) .w-panel.hide{transform:translateY(1.2em)}
+
+/* 「請把手機轉橫」提示 */
+#rotgate{position:fixed;inset:0;z-index:50;background:rgba(14,12,10,.86);display:flex;align-items:center;justify-content:center;
+  font-size:15px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:rgIn .25s ease-out}
+@keyframes rgIn{from{opacity:0}to{opacity:1}}
+.rg-card{width:min(20em,86vw);background:#fff8ea;border-radius:1.2em;padding:1.6em 1.4em 1.2em;text-align:center;color:#3b2f22;box-shadow:0 .4em 2em rgba(0,0,0,.5)}
+.rg-phone{width:3.6em;height:6.4em;margin:.4em auto 1.4em;border:.35em solid #3b2f22;border-radius:.8em;position:relative;
+  display:flex;align-items:center;justify-content:center;animation:rgTurn 2.4s ease-in-out infinite;background:#cfe6f2}
+.rg-phone::after{content:'';position:absolute;top:.25em;left:50%;width:1em;height:.25em;margin-left:-.5em;border-radius:1em;background:#3b2f22}
+.rg-screen{font-size:1.6em;animation:rgScreen 2.4s ease-in-out infinite}
+@keyframes rgTurn{0%,15%{transform:rotate(0)}45%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes rgScreen{0%,15%{transform:rotate(90deg)}45%,80%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+.rg-title{font-size:1.3em;font-weight:900;margin-bottom:.4em}
+.rg-text{font-size:.92em;line-height:1.7;color:#6a5440;margin-bottom:1.1em}
+.rg-text b{color:#c85a1c}
+.rg-go{display:block;width:100%;border:0;border-radius:.8em;background:#e8742a;color:#fff;font-weight:900;font-size:1.05em;padding:.85em;cursor:pointer;touch-action:manipulation}
+.rg-back{display:block;width:100%;border:0;background:none;color:#8a7258;font-size:.88em;padding:.8em .5em .2em;cursor:pointer;touch-action:manipulation}

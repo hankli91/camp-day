@@ -566,8 +566,27 @@
       app.style.width = W * s + 'px'; app.style.height = H * s + 'px'; app.style.fontSize = (16 * s) + 'px';
     }
     const ro = document.getElementById('rotate');
-    if (ro && rot && !wasRot && cur) { ro.classList.add('show'); clearTimeout(fit._t); fit._t = setTimeout(() => ro.classList.remove('show'), 2600); }
-    wasRot = rot;
+    if (ro && rot && !wasRot && cur && !fit.gated) { ro.classList.add('show'); clearTimeout(fit._t); fit._t = setTimeout(() => ro.classList.remove('show'), 2600); }
+    wasRot = rot; fit.gated = false;
+    if (gateOpen && !(vh > vw * 1.1)) gateGo();   // 轉提示開著時，手機真的轉橫了就直接開始
+  }
+  /* ---------------- 「請把手機轉橫」提示：直拿手機要進橫向小遊戲前先問一下 ---------------- */
+  let gateOpen = null;
+  const willRotate = l => l === 'fixed' && coarse() && window.innerHeight > window.innerWidth * 1.1;
+  function gateGo() { const g = gateOpen; if (!g) return; gateOpen = null; g.el.remove(); fit.gated = true; g.go(); }
+  function rotateGate(go, cancel) {
+    if (gateOpen) gateOpen.el.remove();
+    const el = document.createElement('div'); el.id = 'rotgate';
+    el.innerHTML = `<div class="rg-card">
+      <div class="rg-phone"><div class="rg-screen">🏕️</div></div>
+      <div class="rg-title">這一關要橫著玩</div>
+      <div class="rg-text">把手機<b>往左轉成橫的</b>，畫面就會轉正。<br>有開「螢幕旋轉鎖定」也沒關係，照樣可以玩。</div>
+      <button class="rg-go">我轉好了，開始 ▶</button>
+      <button class="rg-back">先不要，回去</button></div>`;
+    document.body.appendChild(el);
+    gateOpen = { el, go };
+    el.querySelector('.rg-go').onclick = () => { Sfx.init(); Sfx.tick && Sfx.tick(); gateGo(); };
+    el.querySelector('.rg-back').onclick = () => { gateOpen = null; el.remove(); cancel && cancel(); };
   }
   function setLayout(l) { if (l !== layout) { layout = l; fit(); } }
   window.addEventListener('resize', fit); fit();
@@ -624,8 +643,14 @@
 
     /** 掛載畫面（遊戲或選單） */
     mount(def, opts = {}) {
+      const lay = def.layout || opts.layout || 'fixed';
+      // 直拿手機、要從直的畫面切到橫向小遊戲時，先請玩家把手機轉橫（遊戲還沒開始，倒數不會偷跑）
+      if (!opts._gated && willRotate(lay) && !app.classList.contains('rot') && cur) {
+        rotateGate(() => this.mount(def, { ...opts, _gated: true }), opts.onQuit || null);
+        return;
+      }
       this.stop();
-      setLayout(def.layout || opts.layout || 'fixed');
+      setLayout(lay);
       Amb.weather(null);
       const ui = document.createElement('div'); ui.className = 'ui-layer'; stage.appendChild(ui);
       const cl = []; let ended = false, lastHud = null;
