@@ -581,6 +581,7 @@
       <div class="rg-phone"><div class="rg-screen">🏕️</div></div>
       <div class="rg-title">這一關要橫著玩</div>
       <div class="rg-text">把手機<b>往左轉成橫的</b>，畫面就會轉正。<br>有開「螢幕旋轉鎖定」也沒關係，照樣可以玩。</div>
+      ${Camp.iphoneBrowser ? `<div class="rg-tip">📱 ${Camp.homeTip}</div>` : ''}
       <button class="rg-go">我轉好了，開始 ▶</button>
       <button class="rg-back">先不要，回去</button></div>`;
     document.body.appendChild(el);
@@ -780,6 +781,10 @@
   /** App 內建瀏覽器（LINE、Facebook、Instagram、Messenger…）：手勢容易被 App 攔走，建議改用一般瀏覽器 */
   const UA = navigator.userAgent || '';
   Camp.inApp = /\bLine\//i.test(UA) ? 'LINE' : /FBAN|FBAV|FB_IAB/.test(UA) ? 'Facebook' : /Instagram/.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : null;
+  /** iPhone 用瀏覽器開（不是從主畫面開）：網址列會吃掉一大塊畫面，iPhone 網頁又不能全螢幕，只能請玩家「加入主畫面」 */
+  Camp.standalone = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
+  Camp.iphoneBrowser = /iPhone|iPod/.test(UA) && !Camp.standalone && !Camp.inApp;
+  Camp.homeTip = '想要畫面更大？在 Safari 點<b>分享</b>（或「⋯」裡的分享）→<b>「加入主畫面」</b>，之後從主畫面打開，就不會有網址列擋住。';
   Camp.externalUrl = () => { const u = new URL(location.href); u.hash = ''; u.searchParams.set('openExternalBrowser', '1'); return u.toString(); };
   document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) e.preventDefault(); });
   // 按完按鈕就移除焦點，避免空白鍵／Enter 又觸發一次

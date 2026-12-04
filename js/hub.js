@@ -106,7 +106,8 @@
           <button class="btn" data-a="gear">🎒 裝備圖鑑</button>
           <button class="btn" data-a="notes">📖 露營手帳（${Object.keys(S.notes).filter(k => ALL.includes(k)).length}/${ALL.length}）</button>
           <div class="total">⭐ 已收集 ${totalStars()} / ${ALL.length * 3}${Camp.canFull() ? '　<a data-a="fs">⛶ 全螢幕</a>' : ''}</div>
-          ${Camp.inApp ? `<div class="inapp">📱 你正在 ${Camp.inApp} 裡開，拖曳時畫面可能會被 ${Camp.inApp} 拉走。${Camp.inApp === 'LINE' ? `<a href="${Camp.externalUrl()}" target="_blank" rel="noopener">改用 Safari／Chrome 開啟 ↗</a>` : '建議點右上角選單，選「用瀏覽器開啟」。'}</div>` : ''}`);
+          ${Camp.inApp ? `<div class="inapp">📱 你正在 ${Camp.inApp} 裡開，拖曳時畫面可能會被 ${Camp.inApp} 拉走。${Camp.inApp === 'LINE' ? `<a href="${Camp.externalUrl()}" target="_blank" rel="noopener">改用 Safari／Chrome 開啟 ↗</a>` : '建議點右上角選單，選「用瀏覽器開啟」。'}</div>` : ''}
+          ${Camp.iphoneBrowser ? `<div class="inapp">📱 ${Camp.homeTip}</div>` : ''}`);
         panel.addEventListener('click', e => {
           const b = e.target.closest('[data-a]'); if (!b) return; Sfx.init(); Sfx.tick();
           const a = b.dataset.a;
